@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promptnator/profile.schema.json",
+  "title": "Promptnator user profile item (one line of profile.jsonl)",
+  "type": "object",
+  "required": ["id", "kind", "text", "created", "source"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^u-\\d{8}-[0-9a-f]{4}$"},
+    "kind": {"enum": ["preference", "stack", "style", "goal", "context", "avoid"]},
+    "text": {"type": "string", "minLength": 1},
+    "created": {"type": "string", "format": "date-time"},
+    "source": {"enum": ["user", "inferred"]}
+  }
+}

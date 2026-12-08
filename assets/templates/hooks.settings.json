@@ -1,0 +1,11 @@
+{
+  "_comment": "Merged into ~/.claude/settings.json by scripts/install.sh. Shown here for manual setup.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {"hooks": [{"type": "command", "command": "~/.claude/skills/promptnator/scripts/promptnator.py capture", "timeout": 5}]}
+    ],
+    "SessionStart": [
+      {"hooks": [{"type": "command", "command": "~/.claude/skills/promptnator/scripts/promptnator.py brief --hook", "timeout": 10}]}
+    ]
+  }
+}

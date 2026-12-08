@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "promptnator/entry.schema.json",
+  "title": "Promptnator idea entry (one line of entries.jsonl)",
+  "type": "object",
+  "required": ["id", "idea", "project", "status", "created", "updated"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^p-\\d{8}-[0-9a-f]{4}$"},
+    "idea": {"type": "string", "minLength": 1, "description": "Short title, 3-8 words; merge key with project"},
+    "use_case": {"type": "string", "description": "What the user is trying to achieve and why"},
+    "original_prompt": {"type": "string", "description": "User's words, redacted"},
+    "enhanced_prompt": {"type": "string", "description": "Self-contained reusable rewrite"},
+    "done": {"type": "array", "items": {"type": "string"}},
+    "outcome": {"type": "string"},
+    "files": {"type": "array", "items": {"type": "string"}},
+    "tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "next_steps": {"type": "array", "items": {"type": "string"}},
+    "status": {"enum": ["active", "paused", "done", "abandoned"]},
+    "project": {"type": "string", "description": "Absolute project path"},
+    "created": {"type": "string", "format": "date-time"},
+    "updated": {"type": "string", "format": "date-time"},
+    "log": {"type": "array", "items": {"type": "object", "required": ["ts", "note"],
+      "properties": {"ts": {"type": "string"}, "note": {"type": "string"}}}}
+  }
+}

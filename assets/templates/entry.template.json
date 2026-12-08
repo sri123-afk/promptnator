@@ -1,0 +1,12 @@
+{
+  "idea": "Short title, 3-8 words",
+  "use_case": "What the user is trying to achieve and why",
+  "original_prompt": "User's words, verbatim or lightly trimmed",
+  "enhanced_prompt": "Goal. Inputs. Constraints. Done when. Corrections folded in. Under ~200 words.",
+  "done": ["Concrete step"],
+  "outcome": "Works / partial / blocked on X",
+  "files": ["/abs/path/or/url"],
+  "tags": ["topic", "tech", "kind"],
+  "next_steps": ["What comes next"],
+  "status": "active"
+}

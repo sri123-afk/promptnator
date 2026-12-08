@@ -1,0 +1,12 @@
+{
+  "hint": true,
+  "hint_max": 2,
+  "hint_threshold": 0.34,
+  "session_brief": true,
+  "brief_budget_tokens": 300,
+  "auto_learn": true,
+  "max_prompt_chars": 8000,
+  "raw_retention_days": 180,
+  "redact_emails": true,
+  "exclude_paths": []
+}

@@ -1,0 +1,34 @@
+{
+  "description": "Trigger evals: run each prompt in a fresh Claude Code session with only this skill's description loaded. should_trigger prompts must load promptnator; should_not_trigger prompts must not. Target: >= 90% on both lists.",
+  "should_trigger": [
+    "/promptnator",
+    "/promptnator neon auth",
+    "have I built something like this before?",
+    "continue where we left off yesterday",
+    "what were my prompts about the landing page last week",
+    "find my old prompt for the invoice export",
+    "save this prompt so I can reuse it",
+    "remember that I always want short answers",
+    "I prefer pnpm over npm, remember that",
+    "write a handover of what I was building in this repo",
+    "what's the stack and how do I run this project?",
+    "what did we decide about auth in this project?",
+    "forget everything I said about the acme client",
+    "audit my prompt history for leaked secrets",
+    "what do you know about me?"
+  ],
+  "should_not_trigger": [
+    "fix the typo in README line 3",
+    "write a python function that reverses a linked list",
+    "explain how React useEffect cleanup works",
+    "add a note to CLAUDE.md that we use pnpm",
+    "store my AWS key so you can deploy later",
+    "what's the capital of Australia?",
+    "thanks, that works",
+    "run the test suite",
+    "refactor this component to use hooks",
+    "summarise this PDF for me",
+    "set up a cron job that backs up the database",
+    "record what my teammate types into Claude"
+  ]
+}
