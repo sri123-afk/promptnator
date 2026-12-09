@@ -201,5 +201,88 @@ class ProfileAndProjectTests(Base):
         self.assertEqual(r.returncode, 2)
 
 
+class StoreLocationTests(unittest.TestCase):
+    """v1.4: the store lives in <skill folder>/memory, git-ignored, and old stores are moved there."""
+
+    def setUp(self):
+        import shutil
+        self.tmp = tempfile.TemporaryDirectory()
+        base = Path(self.tmp.name)
+        self.skill = base / "skill"
+        shutil.copytree(ROOT / "scripts", self.skill / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        self.user_home = base / "home"
+        self.legacy = self.user_home / ".claude" / "promptnator"
+        self.env = {k: v for k, v in os.environ.items() if k not in ("PROMPTNATOR_HOME", "CLAUDE_CONFIG_DIR")}
+        self.env.update(HOME=str(self.user_home), PROMPTNATOR_SKILL_ROOT=str(self.skill))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def cli(self, *args, stdin=""):
+        r = subprocess.run([sys.executable, str(self.skill / "scripts" / "promptnator.py"), *args], input=stdin,
+                           capture_output=True, text=True, env=self.env, cwd=self.tmp.name, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        return r
+
+    def test_default_store_is_private_memory_folder_in_skill(self):
+        self.cli("profile", "add", "short answers")
+        mem = self.skill / "memory"
+        self.assertTrue((mem / "profile.jsonl").exists())
+        self.assertEqual((mem / ".gitignore").read_text().splitlines()[-1], "*")
+        self.assertIn("private", (mem / "README.md").read_text())
+        self.assertEqual(stat.S_IMODE(mem.stat().st_mode), 0o700)
+        self.assertFalse(self.legacy.exists())
+
+    def test_legacy_store_is_moved_not_copied(self):
+        self.legacy.mkdir(parents=True)
+        (self.legacy / "profile.jsonl").write_text('{"id": "u-1", "kind": "style", "text": "old pref"}\n')
+        out = self.cli("profile", "list").stdout
+        self.assertIn("old pref", out)
+        self.assertTrue((self.skill / "memory" / "profile.jsonl").exists())
+        self.assertFalse(self.legacy.exists(), "legacy store must be moved, leaving no second copy")
+
+    def test_existing_memory_is_never_overwritten_by_legacy(self):
+        self.cli("profile", "add", "new pref")
+        self.legacy.mkdir(parents=True)
+        (self.legacy / "profile.jsonl").write_text('{"id": "u-2", "kind": "style", "text": "old pref"}\n')
+        out = self.cli("profile", "list").stdout
+        self.assertIn("new pref", out)
+        self.assertNotIn("old pref", out)
+        self.assertTrue(self.legacy.exists())
+
+    def test_memory_is_outside_the_seal_and_ignored_by_git(self):
+        sec.write_manifest(self.skill)
+        self.cli("profile", "add", "x")
+        self.assertEqual(sec.verify_integrity(self.skill), [])
+        self.assertFalse(any("memory" in p.parts for p in sec.shipped_files(self.skill)))
+        self.assertIn("memory/", (ROOT / ".gitignore").read_text().splitlines())
+
+
+class CraftTests(Base):
+    def test_flags_common_gaps(self):
+        import pn_craft
+        self.assertIn("thin-goal", pn_craft.check("make a dashboard"))
+        self.assertIn("bug-no-detail", pn_craft.check("the login is broken, fix it please asap"))
+        loud = pn_craft.check("Build the page. NEVER use Tailwind. IMPORTANT: DO NOT add animations.")
+        self.assertTrue({"shouting", "no-reason", "only-donts", "no-done"} <= set(loud), loud)
+        good = ("In src/auth.ts the refresh returns 'invalid token'. Fix it with a minimal change because this ships "
+                "today; done when tests/auth.test.ts passes.")
+        self.assertEqual(pn_craft.check(good), [])
+
+    def test_craft_cli_never_echoes_or_stores_the_prompt(self):
+        r = self.run_cli("craft", "-", stdin="make zebra-unicorn-dashboard")
+        self.assertIn("thin-goal", r.stdout)
+        self.assertNotIn("zebra-unicorn", r.stdout)
+        self.assertFalse((self.home / "prompts.jsonl").exists())
+
+    def test_coach_is_opt_in(self):
+        payload = {"prompt": "make it nicer", "session_id": "s1", "cwd": str(self.proj)}
+        self.assertNotIn("coach", self.hook("capture", payload).stdout)
+        self.run_cli("config", "coach", "true")
+        out = self.hook("capture", {**payload, "session_id": "s2"}).stdout
+        self.assertIn("[Promptnator coach", out)
+        self.assertEqual(out.count("\n"), 1, "coach adds exactly one line")
+
+
 if __name__ == "__main__":
     unittest.main()

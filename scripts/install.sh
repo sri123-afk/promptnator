@@ -4,7 +4,7 @@
 #   scripts/install.sh --no-hooks link the skill only (manual recall/save, no auto-capture)
 set -euo pipefail
 
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SKILL_LINK="$CLAUDE_DIR/skills/promptnator"
 SETTINGS="$CLAUDE_DIR/settings.json"
@@ -20,6 +20,13 @@ python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' \
 mkdir -p "$CLAUDE_DIR/skills"
 if [ -e "$SKILL_LINK" ] && [ ! -L "$SKILL_LINK" ]; then
   echo "error: $SKILL_LINK exists and is not a symlink; move it away first" >&2; exit 1
+fi
+# Upgrading from another folder: bring your private memory/ along so nothing is lost.
+if [ -L "$SKILL_LINK" ]; then
+  OLD_SRC="$(cd "$SKILL_LINK" 2>/dev/null && pwd -P || true)"
+  if [ -n "$OLD_SRC" ] && [ "$OLD_SRC" != "$SRC" ] && [ -d "$OLD_SRC/memory" ] && [ ! -e "$SRC/memory" ]; then
+    mv "$OLD_SRC/memory" "$SRC/memory" && echo "moved   your memory from $OLD_SRC/memory"
+  fi
 fi
 ln -sfn "$SRC" "$SKILL_LINK"
 chmod +x "$SRC"/scripts/*.py "$SRC"/scripts/*.sh
@@ -48,4 +55,5 @@ PY
 fi
 
 "$CLI" stats
+echo "memory  $SRC/memory (private: git-ignored, never packaged)"
 echo "done. Start a new Claude Code session to load the hooks."

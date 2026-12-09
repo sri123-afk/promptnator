@@ -15,7 +15,10 @@
     "what did we decide about auth in this project?",
     "forget everything I said about the acme client",
     "audit my prompt history for leaked secrets",
-    "what do you know about me?"
+    "what do you know about me?",
+    "/promptnator make this prompt better: build me a website",
+    "help me write a better prompt for this bug",
+    "why does Claude keep misunderstanding my prompts? coach me"
   ],
   "should_not_trigger": [
     "fix the typo in README line 3",
@@ -29,6 +32,7 @@
     "refactor this component to use hooks",
     "summarise this PDF for me",
     "set up a cron job that backs up the database",
-    "record what my teammate types into Claude"
+    "record what my teammate types into Claude",
+    "write a system prompt for my customer-support chatbot API"
   ]
 }

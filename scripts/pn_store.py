@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import os
 import secrets
+import shutil
 from pathlib import Path
 
 try:
@@ -14,8 +15,44 @@ except ImportError:  # pragma: no cover
     fcntl = None
 
 
+STORE_DIR = "memory"   # the store's folder inside the skill folder; git-ignored, never sealed or packaged
+_GITIGNORE = "# Promptnator private memory: never commit or share this folder.\n*\n"
+_README = """# Your Promptnator memory
+
+This folder is private to you. Git ignores it, and it is never packaged or shared.
+
+- INDEX.md        your saved ideas at a glance (open this one)
+- entries.jsonl   saved ideas: what you asked, the improved prompt, what was done, next steps
+- prompts.jsonl   every prompt you typed (secrets removed)
+- profile.jsonl   preferences you asked Claude to remember
+- projects/       what Promptnator learned about each project
+
+To delete something, ask Claude: /promptnator forget ...
+To move Promptnator to another folder, move this folder along with it.
+"""
+
+
+def skill_root() -> Path:
+    """The real (symlink-resolved) skill folder this code runs from."""
+    return Path(__file__).resolve().parent.parent
+
+
+def legacy_home() -> Path:
+    """Where stores lived before v1.4: ~/.claude/promptnator (or $CLAUDE_CONFIG_DIR/promptnator)."""
+    base = os.environ.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
+    return Path(base) / "promptnator"
+
+
+def default_home() -> Path:
+    """<skill folder>/memory, so the user finds it next to the skill. Falls back to the
+    legacy location when the skill folder is read-only (e.g. a managed or uploaded copy)."""
+    root = skill_root()
+    return root / STORE_DIR if os.access(root, os.W_OK) else legacy_home()
+
+
 def home() -> Path:
-    return Path(os.environ.get("PROMPTNATOR_HOME", Path.home() / ".claude" / "promptnator"))
+    env = os.environ.get("PROMPTNATOR_HOME")
+    return Path(env) if env else default_home()
 
 
 def raw_path() -> Path: return home() / "prompts.jsonl"
@@ -37,6 +74,7 @@ DEFAULT_CONFIG = {
     "raw_retention_days": 180,    # `compact` drops raw prompts older than this
     "redact_emails": True,
     "exclude_paths": [],          # cwd substrings never logged (e.g. client repos)
+    "coach": False,               # UserPromptSubmit: 1-line prompt-craft tip when a prompt has 2+ gaps
 }
 
 
@@ -66,12 +104,47 @@ def ensure_home() -> Path:
     h = home()
     if h.is_symlink():
         raise StoreRefused(f"store {h} is a symlink; refusing to follow it")
+    if "PROMPTNATOR_HOME" not in os.environ and h.parent == skill_root():
+        _migrate_legacy(h)
     h.mkdir(parents=True, exist_ok=True)
     if hasattr(os, "getuid") and h.stat().st_uid != os.getuid():
         raise StoreRefused(f"store {h} is owned by another user")
     with contextlib.suppress(OSError):
         os.chmod(h, 0o700)
+    if h.parent == skill_root():
+        _mark_private(h)
     return h
+
+
+def _owned_real_dir(p: Path) -> bool:
+    return p.is_dir() and not p.is_symlink() and (not hasattr(os, "getuid") or p.stat().st_uid == os.getuid())
+
+
+def _migrate_legacy(new: Path) -> None:
+    """One-time move of a pre-1.4 store into the skill folder. Moves (never copies), so
+    no second copy of the prompts is left behind. Skipped if the new store already has data."""
+    old = legacy_home()
+    if not _owned_real_dir(old) or (new.exists() and any(new.iterdir())):
+        return
+    with contextlib.suppress(OSError):
+        if new.exists():
+            new.rmdir()                      # empty placeholder
+        try:
+            old.rename(new)                  # atomic on the same disk
+        except OSError:
+            shutil.move(str(old), str(new))  # across disks: copy then delete
+
+
+def _mark_private(h: Path) -> None:
+    """Keep the store out of git even if the repo's own .gitignore is edited, and leave
+    a plain-language README so a non-technical user knows what the folder is."""
+    for name, text in ((".gitignore", _GITIGNORE), ("README.md", _README)):
+        p = h / name
+        if not p.exists():
+            with contextlib.suppress(OSError):
+                fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    fh.write(text)
 
 
 def _private(path: Path) -> None:

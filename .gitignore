@@ -1,3 +1,6 @@
+# Your private Promptnator memory (prompts, ideas, profile). Never commit it.
+memory/
+
 __pycache__/
 *.pyc
 *.tmp

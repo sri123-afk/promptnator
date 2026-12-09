@@ -36,6 +36,7 @@ own, extend or replace it.
 | `pn_project.py` | bounded project scan, fingerprint, facts, idea links | store, security |
 | `pn_profile.py` | user profile CRUD; computed insights | store, search |
 | `pn_render.py` | compact lines, full records, token-budgeted briefs, INDEX.md | security |
+| `pn_craft.py` | prompt gap checks (codes + hints); pure functions, no I/O | – |
 
 Rule: **`pn_security` and `pn_store` have no internal dependencies.** Every write goes through
 `pn_store`, and every string that can reach Claude's context goes through `pn_security.sanitize_for_context`.
@@ -50,6 +51,8 @@ Rule: **`pn_security` and `pn_store` have no internal dependencies.** Every writ
 | `projects/<name>-<hash>.json` | pretty JSON | `learn`, `know`, `save` | [project.schema.json](assets/schema/project.schema.json) |
 | `config.json` | JSON | `config` | [config.default.json](assets/templates/config.default.json) |
 | `INDEX.md` | Markdown | every idea write | derived. Never edit it |
+
+All of these live in `<skill folder>/memory/` (ADR-011), or in `$PROMPTNATOR_HOME` if that is set.
 
 Identifiers: `p-YYYYMMDD-xxxx` (idea), `k-…` (project fact), `u-…` (profile item). Commands accept a
 unique suffix of an id.
@@ -108,7 +111,7 @@ to the path the user gives.
 *Consequences:* near-zero learning curve. Routing quality depends on the table in SKILL.md, so extend the table, not the user's vocabulary.
 
 **ADR-009: Lessons live in the store, capped.**
-*Context:* skills improve fastest from real misses, but a growing learnings file becomes its own context tax, and editing the skill folder would break the release seal.
+*Context:* skills improve fastest from real misses, but a growing learnings file becomes its own context tax, and editing sealed skill files would break the release seal.
 *Decision:* `lessons.jsonl` in the private store, at most 15 lessons of 200 chars, reinforced on repeat, pruned when stale. Lessons that hold for every user graduate into `references/` through a normal release.
 *Consequences:* per-user improvement with bounded cost. Shared improvements still go through review, tests and the seal.
 
@@ -116,6 +119,16 @@ to the path the user gives.
 *Context:* skills drift into thousand-line files and their triggering degrades.
 *Decision:* `tests/test_skill_structure.py` enforces the line limits, description shape and length, link integrity and eval shape. `evals/` defines the trigger and functional targets.
 *Consequences:* a change that bloats SKILL.md or breaks the description fails the release gate.
+
+**ADR-011: The store lives in the skill folder, git-ignored.**
+*Context:* `~/.claude/promptnator/` is a hidden folder. Non-technical users couldn't find their own memory without asking Claude to search for it.
+*Decision:* the default store is `<skill folder>/memory/` (symlink-resolved). It is ignored by the root `.gitignore` and by a self-ignoring `memory/.gitignore`, excluded from `SHA256SUMS`, `verify.sh` and `package.sh`, and has a plain-language README. A legacy store is **moved** (not copied) once. `install.sh` carries `memory/` across when it re-links to a new folder. A read-only skill folder falls back to the legacy path.
+*Consequences:* the user sees their memory next to the skill. Deleting the skill folder now deletes the memory too (documented). Folder location matters for cloud sync (SECURITY.md T17).
+
+**ADR-012: Prompt craft is a mode plus a pure checker.**
+*Context:* the most common reason a saved idea needed redoing was a weak prompt: no goal, no "done when", shouted rules.
+*Decision:* `references/PROMPT-CRAFT.md` holds the checklist, drawn from Anthropic's guidance and practitioner reports. `pn_craft` flags gaps with regexes and never echoes or stores the prompt. Coaching from the capture hook is opt-in (`coach`).
+*Consequences:* cheap and deterministic, with false positives possible. The checker suggests; Claude decides and rewrites.
 
 **ADR-007: Hooks fail open.**
 *Context:* a memory tool must never block the developer.

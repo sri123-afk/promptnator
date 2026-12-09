@@ -1,6 +1,6 @@
 # Project knowledge: one JSON per project, built once
 
-`~/.claude/promptnator/projects/<name>-<hash>.json`. Schema: `assets/schema/project.schema.json`.
+`memory/projects/<name>-<hash>.json` (in the skill folder). Schema: `assets/schema/project.schema.json`.
 
 ## How it's built (you rarely need to do anything)
 

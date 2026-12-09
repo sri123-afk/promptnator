@@ -1,11 +1,11 @@
 ---
 name: promptnator
-description: "Persistent memory for Claude Code: prompts, ideas, project knowledge and user preferences that survive context resets, new chats and developer handovers. Use when the user types /promptnator; asks what they asked or did before ('recall', 'have I done this already', 'continue where we left off', 'find my old prompt'); starts work that may already exist; asks about this project's stack, commands or past decisions; states a lasting preference ('I always…', 'remember that…'); wants a handover; or wants to save, forget or audit their history. Also when a [Promptnator] hint or brief is in context, and at the end of meaningful work. Do NOT use for general coding questions, editing CLAUDE.md or Claude's own memory files, storing secrets, recording other people's prompts, or small talk. Produces one-line recalls with ids, idea records with a reusable enhanced prompt, a project knowledge JSON, and HANDOVER documents."
+description: "Persistent memory for Claude Code: prompts, ideas, project knowledge and user preferences that survive context resets, new chats and developer handovers. Use when the user types /promptnator; asks what they asked or did before ('recall', 'have I done this already', 'continue where we left off', 'find my old prompt'); starts work that may already exist; asks about this project's stack, commands or past decisions; states a lasting preference ('I always…', 'remember that…'); wants a handover; wants a prompt improved; or wants to save, forget or audit their history. Also when a [Promptnator] hint or brief is in context, and at the end of meaningful work. Do NOT use for general coding questions, editing CLAUDE.md or Claude's own memory files, storing secrets, recording other people's prompts, or small talk. Produces one-line recalls with ids, idea records with a reusable enhanced prompt, a project knowledge JSON, HANDOVER documents and rewritten prompts."
 license: MIT (code). Name and logo reserved, see NOTICE.md
 compatibility: "Full features in Claude Code (hooks). Claude.ai/Desktop uploads: recall and save within a conversation. Python 3.9+, macOS/Linux, no network."
 metadata:
   author: Sri Harish Murugesu
-  version: 1.3.0
+  version: 1.4.0
 argument-hint: "[anything in plain words: a topic, 'save', 'handover', a preference…]"
 ---
 
@@ -22,7 +22,8 @@ Memory that survives a lost context or a new chat. Four stores, all local JSON:
 | Projects | `projects/<name>.json` | `SessionStart` hook: **one scan per project**, then you add facts | stack, commands, layout, key files, README gist, git, decisions/conventions/gotchas |
 | User | `profile.jsonl` | you, when the user states a lasting preference | preferences, stack, style, goals, things to avoid |
 
-All in `~/.claude/promptnator/` (owner-only). CLI: stdlib Python, no network.
+All in `memory/` inside this skill folder: owner-only, git-ignored, never sealed or packaged, so the user can open
+`memory/INDEX.md` next to the skill. Older stores in `~/.claude/promptnator/` are moved there automatically. CLI: stdlib Python, no network.
 
 ## Usage: one command
 
@@ -54,7 +55,8 @@ action is destructive or truly ambiguous.
 | "audit", "privacy", "secrets", "exclude this folder" | **audit** or **config exclude_paths** | SECURITY |
 | "what do you know about me" | **profile list** + **insights** | PROFILE |
 | "that didn't work", "wrong idea", "next time…" (about Promptnator itself) | **lesson add** (pick the area). Fix the current result too | LEARNING-LOOP |
-| "help", "what can you do" | 4 lines: recall, save, remember, handover. All by typing `/promptnator …` | – |
+| "improve / fix my prompt", "help me write a prompt", "why doesn't Claude get it", "coach me" | **craft**: `craft` → rewrite → offer save (`config coach true` only if asked) | PROMPT-CRAFT |
+| "help", "what can you do" | 5 lines: recall, save, remember, improve a prompt, handover. All by typing `/promptnator …` | – |
 
 Answer in plain language. Mention ids only as a short reference, never as something the user has to type.
 `PN` and the commands below are for **you**. Full reference: `references/CLI.md`, read only when needed.
@@ -75,6 +77,7 @@ Pick the mode from the request, then read **only** that mode's file. Don't prelo
 | **User remembrance** | user states a lasting preference, or asks "what do you know about me" | `references/PROFILE.md` |
 | **Handover** | "hand this over", "what was I/they building", onboarding someone, leaving a project | `references/HANDOVER.md` |
 | **Privacy / security** | forget, audit, exclude a folder, anything about secrets in history | `references/SECURITY.md` |
+| **Prompt craft** | improve or write a prompt; writing any `enhanced_prompt` | `references/PROMPT-CRAFT.md` |
 | **Cost** | before printing anything large from the store | `references/TOKEN-BUDGET.md` |
 | **Learning loop** | a Promptnator result was wrong, missed or noisy; weekly prune | `references/LEARNING-LOOP.md` |
 | **Examples** | unsure what a good enhanced prompt, recall or save looks like | `references/EXAMPLES.md` |
@@ -110,6 +113,7 @@ Every reply about memory is short, plain and ends with at most one question. For
 | Recall | ≤ 3 lines: what, when, status, next step, then "continue or start fresh?" |
 | Save / update | 1 line: `Saved to Promptnator as <id>.` and the recorded next step, if any |
 | Remember (profile / fact / lesson) | 1 line: what was stored and its kind |
+| Prompt craft | the rewritten prompt in a code block + ≤ 3 lines on what changed + offer to save |
 | Project | ≤ 8 lines: stack, run commands, about, top facts |
 | Handover | path written + counts (ideas, facts) + any client or personal names to check before sharing |
 | Forget / compact | the dry-run list, then "Delete these N items?" Nothing is deleted before a yes |
@@ -135,7 +139,7 @@ Both hooks exit 0 on any error and never block the user.
 
 ## Files
 
-`references/RECALL.md` · `references/SAVE.md` · `references/PROJECT-KNOWLEDGE.md` · `references/PROFILE.md` · `references/HANDOVER.md` · `references/SECURITY.md` · `references/TOKEN-BUDGET.md` · `references/LEARNING-LOOP.md` · `references/EXAMPLES.md` · `references/CLI.md` ·
+`references/RECALL.md` · `references/SAVE.md` · `references/PROJECT-KNOWLEDGE.md` · `references/PROFILE.md` · `references/HANDOVER.md` · `references/SECURITY.md` · `references/TOKEN-BUDGET.md` · `references/LEARNING-LOOP.md` · `references/EXAMPLES.md` · `references/PROMPT-CRAFT.md` · `references/CLI.md` ·
 `evals/` (trigger + functional evals) · `assets/schema/*.json` (record shapes) · `assets/templates/` (entry, config, hook snippets) · `scripts/*.sh` (install, uninstall, test) · `scripts/` (`promptnator.py` CLI; `pn_store`, `pn_security`, `pn_search`,
-`pn_project`, `pn_profile`, `pn_render` modules) · `tests/` (`scripts/test.sh`).
+`pn_project`, `pn_profile`, `pn_render`, `pn_craft` modules) · `memory/` (the user's private store, git-ignored) · `tests/` (`scripts/test.sh`).
 For maintainers: `README.md` · `ARCHITECTURE.md` (design + ADRs) · `MAINTAINING.md` · `CONTRIBUTING.md` · `CHANGELOG.md` · `SECURITY.md` · `ACCEPTABLE-USE.md` · `LICENSE` · `NOTICE.md` · `SHA256SUMS` · `assets/brand/` (logo)

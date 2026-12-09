@@ -1,8 +1,8 @@
 # Learning loop: the skill improves itself
 
 Promptnator keeps **lessons**: short notes about how *the skill itself* performs for this user.
-At most 15, each ≤ 200 characters, stored in `lessons.jsonl` in the private store. They're kept
-outside the skill folder, so the release seal stays intact and lessons stay personal.
+At most 15, each ≤ 200 characters, stored in `memory/lessons.jsonl`, the private store. `memory/` is git-ignored and
+excluded from the release seal, so the seal stays intact and lessons stay personal.
 
 ## Read
 

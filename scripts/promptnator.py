@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Promptnator - prompt, idea and user memory for Claude Code.
 
-Store (owner-only, ~/.claude/promptnator/, override with PROMPTNATOR_HOME):
+Store (owner-only, <skill folder>/memory/, git-ignored; override with PROMPTNATOR_HOME):
   prompts.jsonl  raw: every prompt typed (UserPromptSubmit hook), redacted
   entries.jsonl  curated ideas: original + enhanced prompt, steps, outcome, log
   profile.jsonl  user remembrance: preferences, stack, style, goals, avoid
@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import pn_craft as craft  # noqa: E402
 import pn_lessons as les  # noqa: E402
 import pn_profile as prof  # noqa: E402
 import pn_project as proj  # noqa: E402
@@ -77,6 +78,10 @@ def cmd_capture(args) -> int:
         if not (last.get("session") == rec["session"] and last.get("prompt") == rec["prompt"]):
             st.append_jsonl(st.raw_path(), rec)
 
+        if cfg["coach"] and not prompt.startswith("/"):
+            gaps = craft.check(prompt)
+            if len(gaps) >= 2:   # one calm line, only when the prompt has real gaps
+                print(f"[Promptnator coach: if the answer misses, tell the user one fix] {craft.HINTS[gaps[0]]}")
         if args.no_hint or not cfg["hint"] or prompt.startswith("/"):
             return 0
         entries = st.read_jsonl(st.entries_path())
@@ -639,6 +644,22 @@ def cmd_reindex(args) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ prompt craft
+
+def cmd_craft(args) -> int:
+    """Check a prompt for common gaps. Prints hint lines only, never the prompt."""
+    text = sys.stdin.read() if args.text in ([], ["-"]) else " ".join(args.text)
+    codes = craft.check(text)
+    if args.json:
+        print(json.dumps([{"code": c, "hint": craft.HINTS[c]} for c in codes], indent=2))
+        return 0
+    if not codes:
+        print("no obvious gaps (still apply the PROMPT-CRAFT checklist: goal, context, scope, done when)")
+    for c in codes:
+        print(f"- {c}: {craft.HINTS[c]}")
+    return 0
+
+
 # ------------------------------------------------------------------ cli
 
 def build_parser() -> argparse.ArgumentParser:
@@ -770,6 +791,11 @@ def build_parser() -> argparse.ArgumentParser:
     ls.add_argument("--days", type=int, default=30, help="prune: not reinforced in N days")
     ls.add_argument("--yes", action="store_true")
     ls.set_defaults(fn=cmd_lesson)
+
+    cr = sub.add_parser("craft", help="check a prompt for common gaps (text, or '-' for stdin); stores nothing")
+    cr.add_argument("text", nargs="*")
+    cr.add_argument("--json", action="store_true")
+    cr.set_defaults(fn=cmd_craft)
 
     sub.add_parser("verify", help="check skill files against SHA256SUMS (tamper detection)").set_defaults(fn=cmd_verify)
     sub.add_parser("stats", help="store summary").set_defaults(fn=cmd_stats)

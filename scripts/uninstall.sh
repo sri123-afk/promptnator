@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Promptnator uninstaller: removes hooks and the skill link. Keeps your data unless --purge.
-#   scripts/uninstall.sh           remove hooks + link, keep ~/.claude/promptnator
+#   scripts/uninstall.sh           remove hooks + link, keep your memory/ folder
 #   scripts/uninstall.sh --purge   also delete the store (asks for confirmation)
 set -euo pipefail
 
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SETTINGS="$CLAUDE_DIR/settings.json"
-STORE="${PROMPTNATOR_HOME:-$CLAUDE_DIR/promptnator}"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# The store lives in <skill folder>/memory (v1.4+); older installs used ~/.claude/promptnator.
+if [ -n "${PROMPTNATOR_HOME:-}" ]; then STORE="$PROMPTNATOR_HOME"
+elif [ -d "$SRC/memory" ]; then STORE="$SRC/memory"
+else STORE="$CLAUDE_DIR/promptnator"; fi
 
 if [ -f "$SETTINGS" ]; then
   cp "$SETTINGS" "$SETTINGS.bak-promptnator-uninstall"

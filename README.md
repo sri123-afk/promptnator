@@ -102,6 +102,7 @@ and Claude works out the rest:
 | `/promptnator I prefer short answers` | remembers it for every future chat |
 | `/promptnator we chose Postgres for joins` | records a project decision |
 | `/promptnator handover` | writes a knowledge-transfer document for whoever comes next |
+| `/promptnator make this prompt better: …` | rewrites it so Claude gets it first time (goal, scope, done when) and offers to save it |
 | `/promptnator forget the acme prompts` | shows what would be deleted, and deletes only after you confirm |
 
 Most of the time you don't even need the command: prompts are captured automatically, related past work is surfaced
@@ -122,7 +123,8 @@ references/              loaded on demand, one per mode
   SECURITY.md            threat model and privacy controls
   TOKEN-BUDGET.md        context-cost rules and tuning
   LEARNING-LOOP.md       capped self-improvement lessons
-  EXAMPLES.md            good vs bad: enhanced prompt, recall, save, refusal
+  EXAMPLES.md            good vs bad: enhanced prompt, recall, save, refusal, prompt fix
+  PROMPT-CRAFT.md        the prompting mistakes people make most, and the fix for each
   CLI.md                 command reference
 evals/                   trigger evals (should / shouldn't fire) + functional evals (3-5 criteria per task)
 assets/
@@ -136,8 +138,10 @@ scripts/
   pn_project.py          project scan, fingerprint, facts
   pn_profile.py          user profile and insights
   pn_render.py           compact output, budgets, INDEX.md
+  pn_craft.py            prompt gap checker (vague goal, no done-when, CAPS, …)
   install.sh · uninstall.sh · test.sh · verify.sh (tamper check) · release.sh (release gate) · package.sh (upload zip)
 assets/brand/            logo (metadata-stripped PNG/JPEG, 512 / 1024 / 2048 px)
+memory/                  YOUR private store (created on first run, git-ignored, never shipped)
 tests/                   functional suite + anti-misuse guardrails + skill-structure lint
 SHA256SUMS               integrity seal of every shipped file
 ARCHITECTURE.md · CONTRIBUTING.md · MAINTAINING.md · CHANGELOG.md · SECURITY.md · ACCEPTABLE-USE.md · LICENSE · NOTICE.md
@@ -145,8 +149,8 @@ ARCHITECTURE.md · CONTRIBUTING.md · MAINTAINING.md · CHANGELOG.md · SECURITY
 
 ## Quality: measured, not guessed
 
-- `SKILL.md` is a 121-line table of contents (the limit is 200). Detail loads from `references/` only when needed.
-- The description states the triggers, the cases where it must **not** fire, and the outcome, in 920 characters (the limit is 1024).
+- `SKILL.md` is a 145-line table of contents (the limit is 200). Detail loads from `references/` only when needed.
+- The description states the triggers, the cases where it must **not** fire, and the outcome, in 963 characters (the limit is 1024).
 - `tests/test_skill_structure.py` keeps it that way. `evals/` holds the trigger and functional evals with ≥ 90% targets.
 - A **learning loop** (at most 15 lessons, pruned) lets the skill improve from real misses without bloating context.
 
@@ -160,7 +164,12 @@ and [SECURITY.md](SECURITY.md).
 
 ## Data and privacy
 
-All data stays on the machine, in `~/.claude/promptnator/` (directory `0700`, files `0600`). Secrets are redacted
+All data stays on the machine, in the **`memory/` folder inside the Promptnator folder** (directory `0700`, files `0600`).
+You can open it like any other folder; start with `memory/INDEX.md`. It's **git-ignored twice** (the repo's `.gitignore` and
+a `memory/.gitignore` inside it), and it's never sealed into `SHA256SUMS` or put in a release zip, so it stays yours.
+If you used an older version, your store in `~/.claude/promptnator/` is moved here automatically the first time Promptnator runs.
+Reinstalling from a different folder brings `memory/` along with it. Keep the Promptnator folder out of cloud-synced folders
+if you don't want your prompts synced. Secrets are redacted
 **before** anything is written. The tool never makes a network call. Folders can be excluded entirely, and any record can be
 deleted. Read [references/SECURITY.md](references/SECURITY.md) before using it on regulated or client work.
 

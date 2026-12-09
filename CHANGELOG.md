@@ -5,6 +5,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-09
+
+### Changed
+- **The store now lives in `memory/` inside the skill folder**, so you can open it next to the skill (start with `memory/INDEX.md`), with no hidden `~/.claude` folder to dig through. It's git-ignored twice (the root `.gitignore` and a self-ignoring `memory/.gitignore`), excluded from `SHA256SUMS`, `verify` and the release zip, and has a plain-language README. Existing `~/.claude/promptnator/` stores are **moved** there automatically on first run. `install.sh` carries `memory/` across when you reinstall from another folder, and `uninstall.sh` finds it there. `PROMPTNATOR_HOME` still overrides the location. A read-only skill folder falls back to the old location (ADR-011, threat T17).
+
+### Added
+- **Prompt craft**: `/promptnator make this prompt better …` rewrites a prompt so Claude gets it the first time. `references/PROMPT-CRAFT.md` covers the 16 difficulties people hit most (vague goal, no "done when", unclear scope, ALL-CAPS rules, rules without reasons, don'ts with no do's, "suggest" vs "change", bug reports without detail, pasted files, over-prescribed steps, context rot, unattended runs, and more), each with its fix and a rewrite template. Sources: Anthropic's prompting and Claude Code best practices, plus 2025-26 practitioner reports (ADR-012).
+- `craft` command (`pn_craft.py`): local gap checker that prints codes and one-line fixes, and never echoes or stores the prompt.
+- `coach` config (default off): one calm prompt-craft tip from the capture hook when a typed prompt has two or more gaps.
+- The SAVE.md enhanced-prompt rubric now covers scope, a runnable "done when", and reasons for constraints. New EXAMPLES.md case "Improving a prompt". New trigger and functional evals.
+
 ## [1.3.0] - 2026-12-08: first public release
 
 ### Added

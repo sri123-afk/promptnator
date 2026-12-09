@@ -16,8 +16,12 @@ a fresh chat with no history. Include:
 1. **Goal**: what to build, write or decide, and for whom.
 2. **Inputs**: files, data, links and accounts involved. Name them, never paste secrets.
 3. **Constraints**: stack, style, limits, and things the user explicitly rejected.
-4. **Done when**: the acceptance criteria the user actually cared about.
-5. **Corrections**: fold in every clarification the user gave mid-chat.
+4. **Scope**: minimal first version, or the full feature with edge and error states.
+5. **Done when**: the acceptance criteria the user actually cared about, ideally a check Claude can run.
+6. **Corrections**: fold in every clarification the user gave mid-chat.
+
+Give each constraint its reason, in calm words (no CAPS or CRITICAL). Run `$PN craft -` on your draft to catch gaps.
+The full checklist and template are in `references/PROMPT-CRAFT.md`.
 
 Test: could someone else paste it and get the same result? If not, add what's missing.
 Keep it under ~200 words.

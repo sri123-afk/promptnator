@@ -8,5 +8,6 @@
   "max_prompt_chars": 8000,
   "raw_retention_days": 180,
   "redact_emails": true,
-  "exclude_paths": []
+  "exclude_paths": [],
+  "coach": false
 }

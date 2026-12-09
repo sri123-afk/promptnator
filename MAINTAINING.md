@@ -18,6 +18,7 @@ Update this table whenever ownership changes. A skill with one named person and 
 scripts/test.sh                                   # all tests pass on an isolated store
 ~/.claude/skills/promptnator/scripts/promptnator.py stats
 ~/.claude/skills/promptnator/scripts/promptnator.py audit
+git status --ignored memory/                      # the private store must show as ignored, never as untracked
 jq '.hooks' ~/.claude/settings.json               # both hooks present, paths resolve
 ```
 

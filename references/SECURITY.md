@@ -23,6 +23,7 @@ attacker-controlled source → check → sink.
 | T12 | Tampered or injected skill code runs on every prompt (hooks) | modified files | `SHA256SUMS` seal; `verify.sh` (system shasum, flags added files); install refuses; `audit`/`verify` report it | `scripts/verify.sh`, `pn_security.verify_integrity` |
 | T13 | Weaponisation: network, exec, downloaders, persistence, encoded payloads added | contributor, fork | AST and regex guardrail tests block the release | `tests/test_guardrails.py` |
 | T14 | Covert or shared collection: the store symlinked to a shared dir, or owned by another user | filesystem | store refused (hooks no-op, commands exit 3) | `pn_store.ensure_home` |
+| T17 | The store, now inside the skill folder, is committed, pushed or packaged | git, release zip | root `.gitignore` `memory/` + self-ignoring `memory/.gitignore` (`*`); excluded from `SHA256SUMS`, `verify` and `package.sh` | `pn_store._mark_private`, `pn_security.shipped_files` |
 | T15 | Hidden payload in an image asset | logo | metadata stripped; guardrails reject appended data, metadata chunks and executable headers | `assets/brand`, guardrail tests |
 | T16 | User can't tell it's on or turn it off | – | visible install, session brief, `PROMPTNATOR_DISABLE=1`, `config capture false` | `pn_store.disabled`, config |
 
@@ -55,4 +56,5 @@ $PN verify                                   # skill files vs SHA256SUMS (also: 
 
 - Regex redaction can't catch every secret format (custom tokens, secrets split across lines). `audit` is a backstop, not a guarantee.
 - The store is plain JSON protected only by file permissions, so anyone with the user's account can read it. Use `exclude_paths` for regulated work.
+- The store sits in the skill folder. If that folder is inside a cloud-synced directory (iCloud Desktop/Documents, Dropbox), the store syncs with it. Keep the skill folder somewhere unsynced, or set `PROMPTNATOR_HOME`. `git add -f` overrides any ignore file.
 - Prompts typed before the hook was installed are not captured.

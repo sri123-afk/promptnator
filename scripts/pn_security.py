@@ -80,6 +80,7 @@ def is_excluded(cwd: str, patterns: list[str]) -> bool:
 MANIFEST = "SHA256SUMS"
 _UNTRACKED = {MANIFEST, ".DS_Store"}
 _UNTRACKED_DIRS = {"__pycache__", ".git"}
+STORE_DIR = "memory"   # the user's private store (pn_store.STORE_DIR): never sealed, packaged or verified
 
 
 def shipped_files(root: Path) -> list[Path]:
@@ -87,7 +88,7 @@ def shipped_files(root: Path) -> list[Path]:
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root)
         if p.is_file() and p.name not in _UNTRACKED and not p.name.endswith((".pyc", ".tmp")) \
-                and not any(part in _UNTRACKED_DIRS for part in rel.parts):
+                and not any(part in _UNTRACKED_DIRS for part in rel.parts) and rel.parts[0] != STORE_DIR:
             out.append(p)
     return out
 

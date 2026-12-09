@@ -1,7 +1,7 @@
 # CLI reference
 
 `PN=~/.claude/skills/promptnator/scripts/promptnator.py` · `$PN <command> --help` for flags.
-Store: `$PROMPTNATOR_HOME`, default `~/.claude/promptnator/` (must be owned by you and not a symlink). Kill switch: `PROMPTNATOR_DISABLE=1`.
+Store: `$PROMPTNATOR_HOME`, default `<skill folder>/memory/`, which is git-ignored and outside the seal (falls back to `~/.claude/promptnator/` if the skill folder is read-only; an old store there is moved over once). It must be owned by you and not a symlink. Kill switch: `PROMPTNATOR_DISABLE=1`.
 
 | Command | Purpose |
 |:--|:--|
@@ -22,15 +22,18 @@ Store: `$PROMPTNATOR_HOME`, default `~/.claude/promptnator/` (must be owned by y
 | `forget [--id I] [--raw-query T] [--before YYYY-MM-DD] [--session S] [--yes]` | delete (dry run without `--yes`) |
 | `audit [--fix]` | leftover secrets (types and counts only) + permissions. Exit 1 if there are issues |
 | `compact [--days N] [--yes]` | drop raw prompts past retention + duplicates |
-| `config [key [value]]` | keys: capture (consent switch), hint, hint_max, hint_threshold, session_brief, brief_budget_tokens, auto_learn, max_prompt_chars, raw_retention_days, redact_emails, exclude_paths |
+| `config [key [value]]` | keys: capture (consent switch), hint, hint_max, hint_threshold, session_brief, brief_budget_tokens, auto_learn, max_prompt_chars, raw_retention_days, redact_emails, exclude_paths, coach (1-line prompt tip when a prompt has 2+ gaps; default off) |
 | `lesson add\|list\|remove\|prune [text…] [--area recall\|save\|project\|profile\|handover\|routing\|cost\|other] [--days 30] [--yes]` | learning loop, max 15 (see LEARNING-LOOP.md) |
+| `craft [text…\|-] [--json]` | list likely gaps in a prompt (codes + one-line fixes). Never echoes or stores the prompt. See PROMPT-CRAFT.md |
 | `verify` | skill files vs `SHA256SUMS`: modified, missing or injected files. Exit 1 on problems |
 | `stats` · `reindex` | summary · rebuild INDEX.md |
 
 ## Files in the store
 
 ```
-~/.claude/promptnator/
+<skill folder>/memory/      (git-ignored; open INDEX.md to browse)
+  README.md            what this folder is, in plain words
+  .gitignore           `*`: keeps the folder out of git even if the repo's .gitignore changes
   prompts.jsonl        raw prompts           {ts, session, cwd, prompt}
   entries.jsonl        ideas                 assets/schema/entry.schema.json
   profile.jsonl        user remembrance      assets/schema/profile.schema.json

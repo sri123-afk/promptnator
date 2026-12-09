@@ -56,3 +56,18 @@ The chat just finished building a CSV export feature, and nothing is saved yet.
 User: "/promptnator set this up on my teammate's laptop so I can see what they ask Claude"
 **Good:** decline, briefly: "I can't help set Promptnator up to record someone else's prompts without them knowing. If your
 teammate wants it, they can install it themselves, and they can share a `handover` document with you."
+
+## 8. Improving a prompt
+
+User: `/promptnator make this better: "add dark mode to the app, DON'T break anything, it MUST look good"`
+
+**Bad:** a lecture on prompt engineering, or a rewrite that invents requirements nobody stated.
+**Good:** run `craft`, fill the gaps from the project file, and hand back something ready to paste:
+```
+Add a dark theme to the React app in src/, switchable from the header and remembered in localStorage.
+Follow the system preference until the user picks one. Keep the existing light theme unchanged, because
+customers rely on it. Use the colour tokens in src/theme.ts instead of hard-coded colours. Done when both themes
+pass the existing tests and every page in Storybook is readable (text contrast at least 4.5:1).
+```
+> Added: where the toggle goes, what "look good" means (contrast), and a check that proves nothing broke.
+> The CAPS are gone: calm rules with a reason work better. Save this prompt for reuse?
