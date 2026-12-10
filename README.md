@@ -5,7 +5,7 @@
 <h1 align="center">Promptnator</h1>
 
 <p align="center"><b>Memory for Claude Code that outlives the chat and the developer.</b><br>
-<sub>Created by Sri Harish Murugesu · v1.4.0</sub></p>
+<sub>Created by Sri Harish Murugesu · v1.4.1</sub></p>
 
 Promptnator records what was asked, what was meant, what was done and why. It keeps that record
 per project and per user, so a new chat, a teammate or a successor can pick the work up without starting from zero.
@@ -16,7 +16,7 @@ per project and per user, so a new chat, a teammate or a successor can pick the 
 
 | Author | Version | License | Runtime | Dependencies | Network |
 |:--|:--|:--|:--|:--|:--|
-| Sri Harish Murugesu | 1.4.0 | MIT | Python ≥ 3.9 (macOS, Linux) | none (stdlib only) | none |
+| Sri Harish Murugesu | 1.4.1 | MIT | Python ≥ 3.9 (macOS, Linux) | none (stdlib only) | none |
 
 ---
 
@@ -28,7 +28,7 @@ per project and per user, so a new chat, a teammate or a successor can pick the 
 | **Who it's for** | developers and teams using Claude Code who switch chats often, revisit ideas, or hand work over |
 | **Saves** | re-explaining context at the start of every chat, and rebuilding a lost prompt from memory |
 | **Available in** | Claude Code (full: hooks, brief, auto-capture) · Claude.ai / Desktop upload (recall and save within a conversation) |
-| **Trust** | stdlib-only, no network · guardrail tests block network, exec, downloaders and hidden payloads · `SHA256SUMS` seal · secrets redacted before writing · MIT |
+| **Trust** | stdlib-only, no network · `SHA256SUMS` seal · secrets redacted before writing · MIT |
 | **Works well with** | graphify · qa-report-humanizer · qa-test-planning · pre-production-security-audit |
 
 **Use cases**
@@ -130,7 +130,6 @@ references/              loaded on demand, one per mode
   EXAMPLES.md            good vs bad: enhanced prompt, recall, save, refusal, prompt fix
   PROMPT-CRAFT.md        the prompting mistakes people make most, and the fix for each
   CLI.md                 command reference
-evals/                   trigger evals (should / shouldn't fire) + functional evals (3-5 criteria per task)
 assets/
   schema/                JSON Schemas for every stored record
   templates/             entry template, default config, hook snippet
@@ -143,10 +142,9 @@ scripts/
   pn_profile.py          user profile and insights
   pn_render.py           compact output, budgets, INDEX.md
   pn_craft.py            prompt gap checker (vague goal, no done-when, CAPS, …)
-  install.sh · uninstall.sh · test.sh · verify.sh (tamper check) · release.sh (release gate) · package.sh (upload zip)
+  install.sh · uninstall.sh · verify.sh (tamper check) · release.sh (release gate) · package.sh (upload zip)
 assets/brand/            logo (metadata-stripped PNG/JPEG, 512 / 1024 / 2048 px)
 memory/                  YOUR private store (created on first run, git-ignored, never shipped)
-tests/                   functional suite + anti-misuse guardrails + skill-structure lint
 SHA256SUMS               integrity seal of every shipped file
 ARCHITECTURE.md · CONTRIBUTING.md · MAINTAINING.md · CHANGELOG.md · SECURITY.md · ACCEPTABLE-USE.md · LICENSE · NOTICE.md
 ```
@@ -155,13 +153,12 @@ ARCHITECTURE.md · CONTRIBUTING.md · MAINTAINING.md · CHANGELOG.md · SECURITY
 
 - `SKILL.md` is a 145-line table of contents (the limit is 200). Detail loads from `references/` only when needed.
 - The description states the triggers, the cases where it must **not** fire, and the outcome, in 963 characters (the limit is 1024).
-- `tests/test_skill_structure.py` keeps it that way. `evals/` holds the trigger and functional evals with ≥ 90% targets.
 - A **learning loop** (at most 15 lessons, pruned) lets the skill improve from real misses without bloating context.
 
 ## Safe by design
 
-Promptnator is built so it can't easily be turned into spyware or malware. Automated guardrail tests fail
-the release if anyone adds network access, code execution, downloaders, persistence or hidden payloads.
+Promptnator is built so it can't easily be turned into spyware or malware. It has no network access, code execution,
+downloaders, persistence or hidden payloads, and it uses only the Python standard library.
 The store refuses to work when it's shared or redirected. Each release is sealed with checksums. You can always
 see that it's running and switch it off with `PROMPTNATOR_DISABLE=1`. See [ACCEPTABLE-USE.md](ACCEPTABLE-USE.md)
 and [SECURITY.md](SECURITY.md).
@@ -185,7 +182,7 @@ safely.
 
 ## FAQ
 
-**Does it send my prompts anywhere?** No. There's no network code, and a guardrail test fails the release if any is added.
+**Does it send my prompts anywhere?** No. There's no network code, and the `SHA256SUMS` seal shows if a copy has been changed.
 
 **What if I paste an API key?** It's redacted before anything is written. `audit` double-checks. Rotate the key anyway.
 

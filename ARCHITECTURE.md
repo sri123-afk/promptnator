@@ -113,12 +113,13 @@ to the path the user gives.
 **ADR-009: Lessons live in the store, capped.**
 *Context:* skills improve fastest from real misses, but a growing learnings file becomes its own context tax, and editing sealed skill files would break the release seal.
 *Decision:* `lessons.jsonl` in the private store, at most 15 lessons of 200 chars, reinforced on repeat, pruned when stale. Lessons that hold for every user graduate into `references/` through a normal release.
-*Consequences:* per-user improvement with bounded cost. Shared improvements still go through review, tests and the seal.
+*Consequences:* per-user improvement with bounded cost. Shared improvements still go through review and the seal.
 
 **ADR-010: Structure is tested, not just documented.**
 *Context:* skills drift into thousand-line files and their triggering degrades.
 *Decision:* `tests/test_skill_structure.py` enforces the line limits, description shape and length, link integrity and eval shape. `evals/` defines the trigger and functional targets.
 *Consequences:* a change that bloats SKILL.md or breaks the description fails the release gate.
+*Superseded in 1.4.1:* `tests/` and `evals/` were removed; the limits are now kept by review.
 
 **ADR-011: The store lives in the skill folder, git-ignored.**
 *Context:* `~/.claude/promptnator/` is a hidden folder. Non-technical users couldn't find their own memory without asking Claude to search for it.

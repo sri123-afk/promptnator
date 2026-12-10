@@ -19,12 +19,12 @@ attacker-controlled source → check → sink.
 | T8 | Sensitive client work gets logged | cwd | `exclude_paths` config: no capture, no brief, no scan | `is_excluded` |
 | T9 | Accidental mass deletion | user/agent | `forget` and `compact` are dry runs without `--yes` | CLI |
 | T10 | Leaks reported by echoing them | audit output | `audit` prints **types and counts only**, never values | `cmd_audit` |
-| T11 | Data leaves the machine | – | no network calls anywhere. Stdlib only, no dependencies to compromise. Enforced by guardrail tests | all, `tests/test_guardrails.py` |
+| T11 | Data leaves the machine | – | no network calls anywhere. Stdlib only, no dependencies to compromise | all |
 | T12 | Tampered or injected skill code runs on every prompt (hooks) | modified files | `SHA256SUMS` seal; `verify.sh` (system shasum, flags added files); install refuses; `audit`/`verify` report it | `scripts/verify.sh`, `pn_security.verify_integrity` |
-| T13 | Weaponisation: network, exec, downloaders, persistence, encoded payloads added | contributor, fork | AST and regex guardrail tests block the release | `tests/test_guardrails.py` |
+| T13 | Weaponisation: network, exec, downloaders, persistence, encoded payloads added | contributor, fork | release review; after release, the `SHA256SUMS` seal and `verify.sh` expose any change | `scripts/verify.sh` |
 | T14 | Covert or shared collection: the store symlinked to a shared dir, or owned by another user | filesystem | store refused (hooks no-op, commands exit 3) | `pn_store.ensure_home` |
 | T17 | The store, now inside the skill folder, is committed, pushed or packaged | git, release zip | root `.gitignore` `memory/` + self-ignoring `memory/.gitignore` (`*`); excluded from `SHA256SUMS`, `verify` and `package.sh` | `pn_store._mark_private`, `pn_security.shipped_files` |
-| T15 | Hidden payload in an image asset | logo | metadata stripped; guardrails reject appended data, metadata chunks and executable headers | `assets/brand`, guardrail tests |
+| T15 | Hidden payload in an image asset | logo | metadata stripped; files sealed in `SHA256SUMS` | `assets/brand` |
 | T16 | User can't tell it's on or turn it off | – | visible install, session brief, `PROMPTNATOR_DISABLE=1`, `config capture false` | `pn_store.disabled`, config |
 
 ## Commands

@@ -2,7 +2,7 @@
 
 Promptnator stores what a person types into Claude Code. That makes it useful as a memory, and it
 could be abused as surveillance. This policy says what it may and may not be used for. Claude
-enforces it through SKILL.md (principle 8), and the guardrail tests enforce it in code.
+enforces it through SKILL.md (principle 8), and the code is built without the capabilities misuse would need.
 
 _Issued by Sri Harish Murugesu, creator of Promptnator. Applies to this project and every fork that keeps the name or logo._
 
@@ -26,9 +26,9 @@ _Issued by Sri Harish Murugesu, creator of Promptnator. Applies to this project 
 
 | Control | What it stops |
 |:--|:--|
-| No network code, enforced by `tests/test_guardrails.py` | exfiltration (3) |
-| No process spawning, `eval`/`exec`, or encoded blobs, enforced by guardrail tests | weaponisation (5) |
-| No downloaders, sudo, cron/launchd or `/dev/tcp` in shell scripts, enforced by guardrail tests | weaponisation, persistence (5) |
+| No network code (stdlib only) | exfiltration (3) |
+| No process spawning, `eval`/`exec`, or encoded blobs | weaponisation (5) |
+| No downloaders, sudo, cron/launchd or `/dev/tcp` in shell scripts | weaponisation, persistence (5) |
 | Store must be owned by the current user and must not be a symlink | covert or shared collection (1, 3) |
 | Redaction before every write; `audit` | secret harvesting (4) |
 | `SHA256SUMS` + `scripts/verify.sh`; install refuses modified copies; `audit` reports tampering | tampering (6) |

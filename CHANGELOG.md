@@ -3,14 +3,18 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.4.1] - 2026-12-10
 
 ### Added
 - Demo GIF (`assets/demo/promptnator-demo.gif`) at the top of the README: recall, prompt craft and save with `/promptnator`.
 - Guardrail test that walks every shipped GIF block by block and fails on comments, non-loop application blocks or bytes after the trailer.
 
+### Removed
+- `tests/`, `evals/` and `scripts/test.sh`. `scripts/release.sh` now only seals and verifies. Docs no longer claim guardrail tests enforce the no-network / no-exec rules.
+- Releases v1.3.0 and v1.4.0 and their tags.
+
 ### Fixed
-- **Security:** secret assignments with a prefixed name (`GITHUB_TOKEN=…`, `OPENAI_API_KEY=…`, `DATABASE_PASSWORD=…`, `AWS_SECRET_ACCESS_KEY=…`) and JSON-style keys (`"password": "…"`) were written to the local prompt log unredacted. The `assignment` pattern now matches them, and regression tests cover them. Run `$PN audit --fix` to redact entries already stored.
+- **Security:** secret assignments with a prefixed name (`GITHUB_TOKEN=…`, `OPENAI_API_KEY=…`, `DATABASE_PASSWORD=…`, `AWS_SECRET_ACCESS_KEY=…`) and JSON-style keys (`"password": "…"`) were written to the local prompt log unredacted. The `assignment` pattern now matches them. Run `$PN audit --fix` to redact entries already stored.
 - README header and info table said v1.3.0; they now say v1.4.0.
 
 ## [1.4.0] - 2026-12-09

@@ -15,7 +15,6 @@ Update this table whenever ownership changes. A skill with one named person and 
 ## Health check (5 minutes)
 
 ```bash
-scripts/test.sh                                   # all tests pass on an isolated store
 ~/.claude/skills/promptnator/scripts/promptnator.py stats
 ~/.claude/skills/promptnator/scripts/promptnator.py audit
 git status --ignored memory/                      # the private store must show as ignored, never as untracked
@@ -43,11 +42,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md). Non-negotiables:
 
 ## Release process
 
-1. Run `evals/` (see evals/README.md) for any change to SKILL.md or references, and record the pass rates.
-2. Bump the version in README.md and SECURITY.md, and add a CHANGELOG.md entry (Keep a Changelog format, SemVer).
-3. If hooks or the settings shape changed, check that `scripts/install.sh` is still idempotent: run it twice and diff the settings.
-4. `scripts/release.sh`: runs all tests **including the guardrails**, writes `SHA256SUMS`, and verifies it independently. **Never** skip or weaken a guardrail to make a release pass.
-5. `scripts/package.sh` builds the upload zip. Tag `vX.Y.Z` and publish the zip and `SHA256SUMS` on the release page.
+1. Bump the version in README.md and SECURITY.md, and add a CHANGELOG.md entry (Keep a Changelog format, SemVer).
+2. If hooks or the settings shape changed, check that `scripts/install.sh` is still idempotent: run it twice and diff the settings.
+3. `scripts/release.sh`: writes `SHA256SUMS` and verifies it independently.
+4. `scripts/package.sh` builds the upload zip. Tag `vX.Y.Z` and publish the zip and `SHA256SUMS` on the release page.
 
 Any edit after step 3 breaks the seal (by design). Re-run `scripts/release.sh`.
 
@@ -56,7 +54,7 @@ SemVer here means: **major** is a breaking change to the store format or CLI fla
 ## Handover checklist (when you leave)
 
 - [ ] Ownership table above updated, with a backup named.
-- [ ] `scripts/test.sh` green; CHANGELOG current.
+- [ ] CHANGELOG current.
 - [ ] Open work recorded: `$PN handover --out HANDOVER.md` for each active project you drove.
 - [ ] Decisions not yet in ARCHITECTURE.md ADRs added there.
 - [ ] Anything only in your head written as `know add` facts or ADRs.

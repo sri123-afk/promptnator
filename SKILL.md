@@ -5,7 +5,7 @@ license: MIT (code). Name and logo reserved, see NOTICE.md
 compatibility: "Full features in Claude Code (hooks). Claude.ai/Desktop uploads: recall and save within a conversation. Python 3.9+, macOS/Linux, no network."
 metadata:
   author: Sri Harish Murugesu
-  version: 1.4.0
+  version: 1.4.1
 argument-hint: "[anything in plain words: a topic, 'save', 'handover', a preference…]"
 ---
 
@@ -140,6 +140,6 @@ Both hooks exit 0 on any error and never block the user.
 ## Files
 
 `references/RECALL.md` · `references/SAVE.md` · `references/PROJECT-KNOWLEDGE.md` · `references/PROFILE.md` · `references/HANDOVER.md` · `references/SECURITY.md` · `references/TOKEN-BUDGET.md` · `references/LEARNING-LOOP.md` · `references/EXAMPLES.md` · `references/PROMPT-CRAFT.md` · `references/CLI.md` ·
-`evals/` (trigger + functional evals) · `assets/schema/*.json` (record shapes) · `assets/templates/` (entry, config, hook snippets) · `scripts/*.sh` (install, uninstall, test) · `scripts/` (`promptnator.py` CLI; `pn_store`, `pn_security`, `pn_search`,
-`pn_project`, `pn_profile`, `pn_render`, `pn_craft` modules) · `memory/` (the user's private store, git-ignored) · `tests/` (`scripts/test.sh`).
+`assets/schema/*.json` (record shapes) · `assets/templates/` (entry, config, hook snippets) · `scripts/*.sh` (install, uninstall, verify, release, package) · `scripts/` (`promptnator.py` CLI; `pn_store`, `pn_security`, `pn_search`,
+`pn_project`, `pn_profile`, `pn_render`, `pn_craft` modules) · `memory/` (the user's private store, git-ignored).
 For maintainers: `README.md` · `ARCHITECTURE.md` (design + ADRs) · `MAINTAINING.md` · `CONTRIBUTING.md` · `CHANGELOG.md` · `SECURITY.md` · `ACCEPTABLE-USE.md` · `LICENSE` · `NOTICE.md` · `SHA256SUMS` · `assets/brand/` (logo)
