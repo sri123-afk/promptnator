@@ -10,6 +10,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Guardrail test that walks every shipped GIF block by block and fails on comments, non-loop application blocks or bytes after the trailer.
 
 ### Fixed
+- **Security:** secret assignments with a prefixed name (`GITHUB_TOKEN=…`, `OPENAI_API_KEY=…`, `DATABASE_PASSWORD=…`, `AWS_SECRET_ACCESS_KEY=…`) and JSON-style keys (`"password": "…"`) were written to the local prompt log unredacted. The `assignment` pattern now matches them, and regression tests cover them. Run `$PN audit --fix` to redact entries already stored.
 - README header and info table said v1.3.0; they now say v1.4.0.
 
 ## [1.4.0] - 2026-12-09

@@ -29,7 +29,15 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("jwt", re.compile(r"eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}")),
     ("bearer", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9_\-\.=]{16,}")),
     ("url-credentials", re.compile(r"\b[a-z][a-z0-9+\-.]*://[^\s:/@]+:[^\s@/]+@[^\s]+", re.I)),
-    ("assignment", re.compile(r"(?i)\b(password|passwd|pwd|secret|client_secret|api[_-]?key|access[_-]?token|auth[_-]?token|token)\b(\s*[:=]\s*)(\"[^\"]+\"|'[^']+'|\S+)")),
+    # `name = value` / `name: value` / `"name": "value"`. The name may carry a prefix joined by
+    # _ - or . (GITHUB_TOKEN, OPENAI_API_KEY, DATABASE_PASSWORD, spring.datasource.password),
+    # which a plain \b boundary misses because `_` is a word character.
+    ("assignment", re.compile(
+        r"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_\-.])*"
+        r"(?:password|passwd|pwd|passphrase|secret|client[_-]?secret"
+        r"|(?:api|access|secret|private|signing|encryption|master)[_-]?key"
+        r"|(?:access|auth|refresh|session)[_-]?token|token|credentials?))"
+        r"(?![A-Za-z0-9_])([\"']?\s*[:=]\s*)(\"[^\"]+\"|'[^']+'|\S+)")),
 ]
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
 
@@ -42,7 +50,9 @@ def redact(text: str, emails: bool = True) -> str:
         return text
     for label, pat in SECRET_PATTERNS:
         if label == "assignment":
-            text = pat.sub(lambda m: f"{m.group(1)}{m.group(2)}[REDACTED:secret]", text)
+            # keep a more specific label already applied above (e.g. [REDACTED:github-token])
+            text = pat.sub(lambda m: m.group(0) if m.group(3).lstrip("\"'").startswith("[REDACTED")
+                           else f"{m.group(1)}{m.group(2)}[REDACTED:secret]", text)
         else:
             text = pat.sub(f"[REDACTED:{label}]", text)
     if emails:

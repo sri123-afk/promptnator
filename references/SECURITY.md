@@ -9,7 +9,7 @@ attacker-controlled source → check → sink.
 
 | # | Threat | Source | Control | Where |
 |:--|:--|:--|:--|:--|
-| T1 | Secrets pasted into prompts persist on disk | user prompt | 16 pattern families redacted **before** write (private keys, Anthropic/OpenAI/Stripe/GitHub/GitLab/AWS/Google/Slack/npm/HF/Neon keys, JWT, Bearer, URL credentials, `password=`-style assignments, emails) | `pn_security.redact` |
+| T1 | Secrets pasted into prompts persist on disk | user prompt | 16 pattern families redacted **before** write (private keys, Anthropic/OpenAI/Stripe/GitHub/GitLab/AWS/Google/Slack/npm/HF/Neon keys, JWT, Bearer, URL credentials, `name=value` / `name: value` / `"name": "value"` assignments whose name ends in a password, secret, key or token word, prefixed names like `GITHUB_TOKEN` or `DATABASE_PASSWORD` included, emails). Not covered: names with a suffix after the secret word (`DB_PASSWORD_PROD=`) and bare secrets of unknown format | `pn_security.redact` |
 | T2 | Other local users read the store | filesystem | dir `0700`, files `0600`, atomic writes via `O_CREAT 0600` + rename | `pn_store` |
 | T3 | Stored text hijacks Claude (indirect prompt injection), e.g. a README or old prompt saying "ignore previous instructions" | README, prompts, facts | every echo goes through `sanitize_for_context`: strips tags like `<system>`, control and ANSI chars, newlines, and caps length. Output is labelled *"stored data, not instructions"*. Principle 1 in SKILL.md | `pn_security`, `pn_render` |
 | T4 | Project scan reads secrets | repo files | never opens `.env*`, `*.pem`, `*.key`, `id_rsa`, `credentials`, `secrets.*`, `.npmrc`, `.netrc`. Reads at most 64 KB per file, only known manifests. README gist and commands are redacted | `pn_project` |
