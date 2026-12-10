@@ -5,14 +5,18 @@
 <h1 align="center">Promptnator</h1>
 
 <p align="center"><b>Memory for Claude Code that outlives the chat and the developer.</b><br>
-<sub>Created by Sri Harish Murugesu · v1.3.0, first public release</sub></p>
+<sub>Created by Sri Harish Murugesu · v1.4.0</sub></p>
 
 Promptnator records what was asked, what was meant, what was done and why. It keeps that record
 per project and per user, so a new chat, a teammate or a successor can pick the work up without starting from zero.
 
+<p align="center">
+  <img src="assets/demo/promptnator-demo.gif" alt="Demo: /promptnator recalls earlier work, improves a prompt, then saves the idea" width="760">
+</p>
+
 | Author | Version | License | Runtime | Dependencies | Network |
 |:--|:--|:--|:--|:--|:--|
-| Sri Harish Murugesu | 1.3.0 | MIT | Python ≥ 3.9 (macOS, Linux) | none (stdlib only) | none |
+| Sri Harish Murugesu | 1.4.0 | MIT | Python ≥ 3.9 (macOS, Linux) | none (stdlib only) | none |
 
 ---
 

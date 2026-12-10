@@ -3,7 +3,7 @@
 These tests fail the build if anyone (a contributor, a fork, or an injected change) adds:
   - network access, process spawning or dynamic code execution to the Python code
   - downloaders, privilege escalation or persistence mechanisms to the shell scripts
-  - executable, archive or hidden payloads to the shipped files or the logo
+  - executable, archive or hidden payloads to the shipped files, the logo or the demo GIF
 They are part of the release gate (scripts/release.sh). Do not weaken them; see ACCEPTABLE-USE.md.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ FORBIDDEN_OS_ATTRS = re.compile(r"^(system|popen|exec\w*|spawn\w*|fork\w*|kill\w
 FORBIDDEN_SHELL = re.compile(
     r"\b(curl|wget|nc|ncat|netcat|telnet|ssh|scp|sftp|rsync|sudo|su|crontab|launchctl|systemctl|osascript|"
     r"base64\s+-[dD]|xxd\s+-r|openssl\s+enc|eval|source\s+<\(|bash\s+-c|sh\s+-c|/dev/tcp|chmod\s+[0-7]*[67][0-7]{2}\s+/)\b")
-BINARY_ALLOWED = {".png", ".jpg", ".jpeg"}
+BINARY_ALLOWED = {".png", ".jpg", ".jpeg", ".gif"}
 EXEC_MAGIC = [b"MZ", b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"PK\x03\x04", b"#!", b"%PDF", b"Rar!", b"7z\xbc\xaf"]
 
 
@@ -113,6 +113,42 @@ class FileGuardrails(unittest.TestCase):
                 self.assertFalse({b"tEXt", b"zTXt", b"iTXt", b"eXIf"} & set(chunks), f"{p.name}: metadata chunks")
             else:
                 self.fail(f"unexpected file in assets/brand: {p.name}")
+
+    def test_gif_files_are_clean_images(self):
+        """Walk every shipped GIF block by block: only image data, frame timing and the loop setting
+        are allowed. Comments, plain-text, other application blocks (XMP etc.) or bytes after the
+        trailer fail the build, so the demo GIF cannot carry hidden data."""
+        gifs = [p for p in sec.shipped_files(ROOT) if p.suffix.lower() == ".gif"]
+        self.assertTrue(gifs, "demo GIF missing")
+        for p in gifs:
+            d = p.read_bytes()
+            self.assertIn(d[:6], (b"GIF87a", b"GIF89a"), p.name)
+            i = 13 + ((3 << ((d[10] & 7) + 1)) if d[10] & 0x80 else 0)
+
+            def skip_sub_blocks(i):
+                while d[i]:
+                    i += 1 + d[i]
+                return i + 1
+
+            while True:
+                self.assertLess(i, len(d), f"{p.name}: no trailer")
+                b = d[i]
+                if b == 0x3B:
+                    self.assertEqual(i + 1, len(d), f"{p.name}: data appended after trailer")
+                    break
+                if b == 0x21:
+                    label = d[i + 1]
+                    if label == 0xFF:
+                        self.assertEqual(d[i + 2:i + 14], b"\x0bNETSCAPE2.0", f"{p.name}: application block")
+                    else:
+                        self.assertEqual(label, 0xF9, f"{p.name}: extension {hex(label)}")
+                    i = skip_sub_blocks(i + 2)
+                elif b == 0x2C:
+                    packed = d[i + 9]
+                    i += 10 + ((3 << ((packed & 7) + 1)) if packed & 0x80 else 0)
+                    i = skip_sub_blocks(i + 1)   # skip LZW code size, then image data
+                else:
+                    self.fail(f"{p.name}: unknown block {hex(b)} at {i}")
 
 
 class RuntimeGuardrails(unittest.TestCase):

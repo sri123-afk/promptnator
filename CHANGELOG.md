@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Demo GIF (`assets/demo/promptnator-demo.gif`) at the top of the README: recall, prompt craft and save with `/promptnator`.
+- Guardrail test that walks every shipped GIF block by block and fails on comments, non-loop application blocks or bytes after the trailer.
+
+### Fixed
+- README header and info table said v1.3.0; they now say v1.4.0.
+
 ## [1.4.0] - 2026-12-09
 
 ### Changed
